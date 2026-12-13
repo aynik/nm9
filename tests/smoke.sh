@@ -19,6 +19,10 @@ grep -Eq ' \(44100Hz 1ch 00:01\) → .* \((Metal|CUDA|CPU-[1-9][0-9]*) NM9 6\.00
 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   "$bin" --cpu --quality low -e "$src" "$dir/cpu.mka" > "$dir/cpu-summary"
 test "$(cat "$dir/cpu-summary")" = "$src (44100Hz 1ch 00:01) → $dir/cpu.mka (CPU-1 NM9 4.55kbps)"
+# Decoding reports the device and the file's bitrate on the input line.
+VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  "$bin" --cpu -d "$dir/cpu.mka" "$dir/out.wav" > "$dir/decode-summary"
+test "$(cat "$dir/decode-summary")" = "$dir/cpu.mka (CPU-1 NM9 4.55kbps 2ch 00:01) → $dir/out.wav (WAV 48000Hz)"
 "$bin" --info "$track" > "$dir/info"
 grep -q '60000 samples' "$dir/info"
 grep -q '6000 bits/s target' "$dir/info"
@@ -33,7 +37,9 @@ if command -v mkvpropedit >/dev/null; then
   mkvpropedit "$track" --edit info --set title=Edited >/dev/null
   title=Edited
 fi
-"$bin" -q -d "$track" "$dir/out.flac"
+"$bin" -d "$track" "$dir/out.flac" > "$dir/flac-summary"
+test "$(wc -l < "$dir/flac-summary")" -eq 1
+grep -Eq ' \((Metal|CUDA|CPU-[1-9][0-9]*) NM9 6\.00kbps 2ch 00:01\) → .* \(FLAC 48000Hz\)$' "$dir/flac-summary"
 ffprobe -v error -show_entries stream=sample_rate,channels,duration_ts:format_tags=title \
   -of default=noprint_wrappers=1 "$dir/out.flac" > "$dir/decoded"
 grep -q '^sample_rate=48000$' "$dir/decoded"

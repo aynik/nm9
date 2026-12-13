@@ -36,6 +36,10 @@ std::string fmt(double x, int digits) {
   s << std::fixed << std::setprecision(digits) << x;
   return s.str();
 }
+std::string codecLabel(const Backend &device, int bps) {
+  auto name = device.name();
+  return name.substr(0, name.find(" / ")) + " NM9 " + fmt(bps / 1000., 2) + "kbps";
+}
 std::string timecode(double t) {
   int s = int(std::clamp(t, 0., 9999999.));
   std::ostringstream out;
@@ -288,14 +292,11 @@ void encode(const Options &o, Backend &device, Temp &dest) {
   auto net = loadModel(o, device);
   auto &t = src.track;
   t.bps = o.bps;
-  if (!o.quiet) {
-    auto label = device.name();
-    label = label.substr(0, label.find(" / "));
+  if (!o.quiet)
     std::cout << printable(o.input.u8string()) << " (" << src.rate << "Hz " << src.channels << "ch "
-              << timecode(src.duration) << ") → " << printable(o.output.u8string()) << " (" << label
-              << " NM9 " << fmt(o.bps / 1000., 2) << "kbps)\n"
+              << timecode(src.duration) << ") → " << printable(o.output.u8string()) << " ("
+              << codecLabel(device, t.bps) << ")\n"
               << std::flush;
-  }
   Pipe input({"ffmpeg", "-nostdin", "-v", "quiet", "-xerror", "-i", in, "-map", "0:a:0", "-ar",
               "48000", "-ac", "2", "-f", "f32le", "pipe:1"});
   Progress bar("Encoding", int(std::ceil(src.duration * 25)), o.quiet);
@@ -386,7 +387,7 @@ void decode(const Options &o, Backend &device, Temp &dest) {
     args.insert(args.end(), {"-c:a", "pcm_f32le", "-rf64", "auto", "-f", "wav"});
   args.push_back(dest.file.u8string());
   if (!o.quiet)
-    std::cout << printable(o.input.u8string()) << " (NM9 " << fmt(t.bps / 1000., 2) << "kbps 2ch "
+    std::cout << printable(o.input.u8string()) << " (" << codecLabel(device, t.bps) << " 2ch "
               << timecode(t.samples / double(Rate)) << ") → " << printable(o.output.u8string())
               << (flac ? " (FLAC 48000Hz)" : " (WAV 48000Hz)") << "\n"
               << std::flush;
@@ -534,8 +535,6 @@ int nm::run(const Args &argv) {
     auto device = backend(o.device);
     auto run = [&]() {
       Temp file(o.output);
-      if (!o.quiet && o.mode == Options::Decode)
-        std::cout << "NM9 · " << device->name() << "\n" << std::flush;
       if (o.mode == Options::Encode)
         encode(o, *device, file);
       else
