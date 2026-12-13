@@ -21,8 +21,7 @@ jobs:
         include:
           - {runner: ubuntu-24.04, target: linux-x64}
           - {runner: ubuntu-24.04-arm, target: linux-arm64}
-          - {runner: macos-26, target: darwin-arm64}
-          - {runner: macos-15-intel, target: darwin-x64}
+          - {runner: macos-15-intel, target: darwin-universal}
           - {runner: windows-2025, target: windows-x64}
           - {runner: windows-11-arm, target: windows-arm64}
     env:
@@ -55,12 +54,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends "${packages[@]}"
 
-      - name: Set minimum macOS version
-        if: runner.os == 'macOS'
-        run: echo 'MACOSX_DEPLOYMENT_TARGET=13.3' >> "$GITHUB_ENV"
-
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        shell: bash
+        run: |
+          options=()
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            options+=('-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3)
+          fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "${options[@]}"
+
       - name: Build
         run: cmake --build build --config Release --parallel 3
       - name: Test
@@ -73,7 +75,10 @@ jobs:
         run: |
           test "$(dist/nm9 --version | tr -d '\r')" = "nm9 $(cat VERSION)"
           dist/nm9 --help
-          if [[ "$TARGET" == linux-x64 ]]; then
+          if [[ "$TARGET" == darwin-universal ]]; then
+            lipo dist/nm9 -verify_arch arm64 x86_64
+            codesign --verify --arch arm64 dist/nm9
+          elif [[ "$TARGET" == linux-x64 ]]; then
             test -s dist/libnm9_cuda.so
           fi
 

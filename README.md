@@ -4,9 +4,15 @@ NM9 is a command-line audio codec for **48 kHz stereo music at 4–8 kbps**. At 
 
 ## Install
 
-Download the archive for your operating system and processor from [Releases](https://github.com/aynik/nm9/releases). Extract it and put `nm9` on your PATH, or run it directly from the extracted folder.
+Download NM9 from [Releases](https://github.com/aynik/nm9/releases). Extract the archive and put `nm9` on your PATH, or run it directly from the extracted folder.
 
-**FFmpeg is required.** Install [FFmpeg](https://ffmpeg.org/download.html) with both `ffmpeg` and `ffprobe` on your PATH. On macOS use `brew install ffmpeg`. On Debian or Ubuntu use `sudo apt install ffmpeg curl`. On Windows, add FFmpeg's `bin` directory to PATH.
+**FFmpeg is required.** Install [FFmpeg](https://ffmpeg.org/download.html) with both `ffmpeg` and `ffprobe` on your PATH. Choose the archive for your machine.
+
+| System | Archive | Requirements |
+| --- | --- | --- |
+| macOS 13.3+ | `darwin-universal` for Apple silicon and Intel | Run `brew install ffmpeg` |
+| Linux | `linux-x64` or `linux-arm64` | Built on Ubuntu 24.04 with glibc 2.38+, OpenSSL 3 and libgomp. On Ubuntu run `sudo apt install ffmpeg curl libgomp1` |
+| Windows | `windows-x64` or `windows-arm64` | Add FFmpeg's `bin` directory to PATH. Install the Microsoft Visual C++ v14 Redistributable if missing |
 
 The first encode or decode uses `curl` to download 101 MB of codec data from Hugging Face. NM9 verifies the checksum and caches the data for offline use. Your audio stays on your computer.
 
@@ -54,7 +60,7 @@ Run `./build/nm9` on macOS or Linux, or `.\build\Release\nm9.exe` with the Visua
 
 ## Releases
 
-The [Version Bump and Release](https://github.com/aynik/nm9/actions/workflows/version.yml) workflow runs from `main`. Choose `current` to release the version in `VERSION`, or `patch`, `minor` or `major` to increment it. All six builds must pass before the workflow pushes the version tag and publishes archives with SHA-256 checksums.
+The [Version Bump and Release](https://github.com/aynik/nm9/actions/workflows/version.yml) workflow runs from `main`. Choose `current` to release the version in `VERSION`, or `patch`, `minor` or `major` to increment it. All five builds must pass before the workflow pushes the version tag and publishes archives with SHA-256 checksums.
 
 ## License
 
