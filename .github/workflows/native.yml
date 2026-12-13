@@ -1,0 +1,113 @@
+name: Native binaries
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, target: linux-x64}
+          - {runner: ubuntu-24.04-arm, target: linux-arm64}
+          - {runner: macos-15, target: darwin-arm64}
+          - {runner: macos-15-intel, target: darwin-x64}
+          - {runner: windows-2025, target: windows-x64}
+          - {runner: windows-11-arm, target: windows-arm64}
+    env:
+      TARGET: ${{ matrix.target }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set release version
+        if: inputs.version != ''
+        shell: bash
+        run: printf '%s\n' "$RELEASE_VERSION" > VERSION
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          packages=(libssl-dev libopenblas-dev ffmpeg)
+          if [[ "$TARGET" == linux-x64 ]]; then
+            curl -fsSL --retry 3 -o cuda-keyring.deb \
+              https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb
+            echo 'd2a6b11c096396d868758b86dab1823b25e14d70333f1dfa74da5ddaf6a06dba  cuda-keyring.deb' | sha256sum -c -
+            sudo dpkg -i cuda-keyring.deb
+            packages+=(cuda-nvcc-12-8 libcublas-dev-12-8)
+            echo '/usr/local/cuda-12.8/bin' >> "$GITHUB_PATH"
+            echo 'CUDAARCHS=75;80;86;89;90;120' >> "$GITHUB_ENV"
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends "${packages[@]}"
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel 3
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Stage binaries and notices
+        run: cmake --install build --config Release --prefix dist
+
+      - name: Check packaged executable
+        shell: bash
+        run: |
+          test "$(dist/nm9 --version | tr -d '\r')" = "nm9 $(cat VERSION)"
+          dist/nm9 --help
+          if [[ "$TARGET" == linux-x64 ]]; then
+            test -s dist/libnm9_cuda.so
+          fi
+
+      - name: Test download, round trip, tags, cache and cancellation
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/nm9-test
+        run: |
+          ffmpeg -nostdin -v error -f lavfi -i sine=duration=0.5 input.wav
+          dist/nm9 --cpu -e input.wav test.mka
+          weights="$XDG_CACHE_HOME/nm9/nm9-v1.safetensors"
+          sh tests/smoke.sh dist/nm9 "$weights"
+          sh tests/cache.sh dist/nm9 "$weights"
+          python3 tests/interrupt.py dist/nm9 "$weights"
+
+      - name: Archive macOS or Linux binaries
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir assets
+          tar -czf "assets/nm9-$TARGET.tar.gz" -C dist .
+          cd assets
+          shasum -a 256 "nm9-$TARGET.tar.gz" > "nm9-$TARGET.tar.gz.sha256"
+
+      - name: Archive Windows binaries
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory assets
+          $zip = "nm9-$env:TARGET.zip"
+          Compress-Archive -Path dist/* -DestinationPath "assets/$zip"
+          $digest = (Get-FileHash "assets/$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $zip" | Set-Content "assets/$zip.sha256" -Encoding ascii
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nm9-${{ matrix.target }}
+          path: assets/*
+          if-no-files-found: error
+          retention-days: 7

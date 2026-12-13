@@ -1,0 +1,11 @@
+/build*/
+/models/
+*.safetensors
+*.nm9
+*.wav
+.DS_Store
+*.mka
+*.flac
+/.cache/
+/dist/
+/assets/
