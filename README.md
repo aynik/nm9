@@ -50,7 +50,7 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Run `./build/nm9` on macOS or Linux, or `.\\build\\Release\\nm9.exe` with the Visual Studio generator. See [format and build notes](FORMAT.md) for CUDA configuration, integration tests and file layout.
+Run `./build/nm9` on macOS or Linux, or `.\build\Release\nm9.exe` with the Visual Studio generator. See [format and build notes](FORMAT.md) for CUDA configuration, integration tests and file layout.
 
 ## Releases
 

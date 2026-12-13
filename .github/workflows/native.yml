@@ -21,7 +21,7 @@ jobs:
         include:
           - {runner: ubuntu-24.04, target: linux-x64}
           - {runner: ubuntu-24.04-arm, target: linux-arm64}
-          - {runner: macos-15, target: darwin-arm64}
+          - {runner: macos-26, target: darwin-arm64}
           - {runner: macos-15-intel, target: darwin-x64}
           - {runner: windows-2025, target: windows-x64}
           - {runner: windows-11-arm, target: windows-arm64}
@@ -54,6 +54,10 @@ jobs:
           fi
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends "${packages[@]}"
+
+      - name: Set minimum macOS version
+        if: runner.os == 'macOS'
+        run: echo 'MACOSX_DEPLOYMENT_TARGET=13.3' >> "$GITHUB_ENV"
 
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -103,7 +107,7 @@ jobs:
           $zip = "nm9-$env:TARGET.zip"
           Compress-Archive -Path dist/* -DestinationPath "assets/$zip"
           $digest = (Get-FileHash "assets/$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  $zip" | Set-Content "assets/$zip.sha256" -Encoding ascii
+          "$digest  $zip`n" | Set-Content "assets/$zip.sha256" -Encoding ascii -NoNewline
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

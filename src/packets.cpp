@@ -175,7 +175,7 @@ void decode(const Bytes &raw, int n, float *dst) {
     fail();
   if (mode == 8)
     x = transform(x, n, true);
-  std::copy_n(x.begin(), n * 64, dst);
+  std::transform(x.begin(), x.begin() + n * 64, dst, [](double v) { return float(v); });
 }
 } // namespace
 void pack(Track &t, const Vec &z) {

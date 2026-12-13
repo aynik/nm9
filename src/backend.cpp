@@ -138,7 +138,9 @@ struct Cpu : Backend {
             std::fill_n(row, span, 0);
           for (int z = 0; z < width; z++) {
             float v = x[i * k + l + z];
+#if defined(_OPENMP) && _OPENMP >= 201307
 #pragma omp simd
+#endif
             for (int h = 0; h < span; h++)
               row[h] += v * panel[z][h];
           }

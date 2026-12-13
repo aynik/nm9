@@ -38,7 +38,7 @@ float rounded(float f) {
   return float((_Float16)f);
 #else
   int e;
-  std::frexp(f, &e);
+  (void)std::frexp(f, &e);
   float step = std::ldexp(1.f, std::max(-24, e - 11));
   return std::nearbyint(f / step) * step;
 #endif

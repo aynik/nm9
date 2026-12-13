@@ -52,7 +52,7 @@ The CLI processes PCM in tiles and holds the codes in memory. It accepts nonempt
 
 The first encode or decode obtains the compact checkpoint over HTTPS using the system `curl`. The CLI verifies the full SHA-256 before interpreting any tensors and atomically installs the verified file. Later runs reuse the cache offline. A failed download leaves the cache unchanged. The `--info` command never loads or downloads weights.
 
-The cache is `~/Library/Caches/nm9/` on macOS, `~/.cache/nm9/` on Linux and `%LOCALAPPDATA%\\nm9\\Cache` on Windows. On macOS and Linux an absolute `XDG_CACHE_HOME` overrides the parent directory. To use an existing checkpoint offline, pass `--model PATH` or set `NM9_MODEL`. Explicit paths take priority and are never replaced. The CLI also recognizes a bundled `models/nm9-v1.safetensors` before checking the cache.
+The cache is `~/Library/Caches/nm9/` on macOS, `~/.cache/nm9/` on Linux and `%LOCALAPPDATA%\nm9\Cache` on Windows. On macOS and Linux an absolute `XDG_CACHE_HOME` overrides the parent directory. To use an existing checkpoint offline, pass `--model PATH` or set `NM9_MODEL`. Explicit paths take priority and are never replaced. The CLI also recognizes a bundled `models/nm9-v1.safetensors` before checking the cache.
 
 Floating-point rounding can change packet choices across backends.
 
