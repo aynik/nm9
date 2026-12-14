@@ -1,4 +1,5 @@
 #include "codec.h"
+#include <algorithm>
 #include <iostream>
 #include <random>
 #include <cmath>
@@ -6,6 +7,22 @@ using namespace nm;
 void require(bool v) {
   if (!v)
     throw std::runtime_error("NM9 format invariant failed");
+}
+void check_codec_id(Bytes file) {
+  const Bytes id{0x86, 0x87, 'A', '_', 'N', 'M', '9', '_', '1'};
+  auto pos = std::search(file.begin(), file.end(), id.begin(), id.end());
+  require(pos != file.end());
+  for (auto suffix : {"_2", "\0\0"}) {
+    // A zero-padded EBML string represents the old unversioned ID.
+    std::copy_n(suffix, 2, pos + 7);
+    bool rejected = false;
+    try {
+      demux(file);
+    } catch (const std::runtime_error &) {
+      rejected = true;
+    }
+    require(rejected);
+  }
 }
 int main() {
   require(crc(reinterpret_cast<const uint8_t *>("123456789"), 9) == 0xcbf43926u);
@@ -24,6 +41,7 @@ int main() {
       t.bps = b;
       pack(t, x);
       auto file = mux(t);
+      check_codec_id(file);
       auto a = demux(file);
       require(a.tags == t.tags && a.samples == t.samples && a.bps == b && a.cover == t.cover &&
               a.packets == t.packets);

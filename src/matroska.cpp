@@ -4,6 +4,7 @@
 #include <array>
 namespace nm {
 namespace {
+constexpr char CodecID[] = "A_NM9_1";
 constexpr uint32_t SEG = 0x18538067, INFO = 0x1549A966, TRACKS = 0x1654AE6B, TAGS = 0x1254C367,
                    ATTACH = 0x1941A469, CLUSTER = 0x1F43B675, CUES = 0x1C53BB6B;
 void append(Bytes &dst, const Bytes &src) { dst.insert(dst.end(), src.begin(), src.end()); }
@@ -154,8 +155,8 @@ void parse_tracks(View tracks, Track &t) {
         padded(t.samples);
       }
     });
-    if (codec != "A_NM9" || number != 1 || type != 2 || !t.samples || t.bps < 4000 || t.bps > 8000)
-      throw std::runtime_error("Expected an A_NM9 audio track");
+    if (codec != CodecID || number != 1 || type != 2 || !t.samples || t.bps < 4000 || t.bps > 8000)
+      throw std::runtime_error(std::string("Expected an ") + CodecID + " audio track");
   });
 }
 } // namespace
@@ -171,7 +172,7 @@ Bytes mux(const Track &t) {
   auto audio = element(0xE1, join({fp(0xB5, Rate), ui(0x9F, 2)}));
   auto track = element(
       0xAE, join({ui(0xD7, 1), ui(0x73C5, 1), ui(0x83, 2), ui(0x9C, 0), str(0x22B59C, "und"),
-                  str(0x86, "A_NM9"), element(0x63A2, priv), ui(0x56BB, 360000000), audio}));
+                  str(0x86, CodecID), element(0x63A2, priv), ui(0x56BB, 360000000), audio}));
   std::vector<std::pair<uint32_t, Bytes>> parts{{INFO, element(INFO, info)},
                                                 {TRACKS, element(TRACKS, track)}};
   Bytes tags = element(0x63C0, ui(0x68CA, 50));

@@ -26,7 +26,9 @@ nm9 -d song.mka playback.wav
 nm9 -d song.mka playback.flac
 ```
 
-NM9 reads the first audio stream, converts it to 48 kHz stereo and writes a Matroska audio file. The `A_NM9` track needs an NM9 decoder. Choose 32-bit float WAV for playback samples or 24-bit FLAC to carry over tags and artwork.
+NM9 reads the first audio stream, converts it to 48 kHz stereo and writes a Matroska audio file. The `A_NM9_1` track needs an NM9 profile 1 decoder. Choose 32-bit float WAV for playback samples or 24-bit FLAC to carry over tags and artwork.
+
+Version 0.1.2 reads and writes `A_NM9_1` only. Use [0.1.1](https://github.com/aynik/nm9/releases/tag/v0.1.1) for files with the original `A_NM9` identifier.
 
 | Quality | Combined stereo target |
 | --- | ---: |
