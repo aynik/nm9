@@ -1,4 +1,7 @@
-#include "codec.h"
+#include "core/types.h"
+#include "format/crc.h"
+#include "format/matroska.h"
+#include "format/packets.h"
 #include <algorithm>
 #include <iostream>
 #include <random>

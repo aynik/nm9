@@ -90,7 +90,7 @@ jobs:
         run: |
           ffmpeg -nostdin -v error -f lavfi -i sine=duration=0.5 input.wav
           dist/nm9 --cpu -e input.wav test.mka
-          weights="$XDG_CACHE_HOME/nm9/nm9-v1.safetensors"
+          weights="$XDG_CACHE_HOME/nm9/nm9-v2.safetensors"
           sh tests/smoke.sh dist/nm9 "$weights"
           sh tests/cache.sh dist/nm9 "$weights"
           python3 tests/interrupt.py dist/nm9 "$weights"

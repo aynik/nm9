@@ -9,7 +9,7 @@ export FIXTURE=$2
 export HOME="$dir" XDG_CACHE_HOME="$dir/cache with spaces" PATH="$dir/bin:$PATH"
 unset NM9_MODEL
 cd "$dir"
-cache="$XDG_CACHE_HOME/nm9/nm9-v1.safetensors"
+cache="$XDG_CACHE_HOME/nm9/nm9-v2.safetensors"
 cat > bin/curl <<'STUB'
 #!/bin/sh
 set -eu
@@ -17,12 +17,12 @@ echo curl >> "$HOME/requests"
 while [ "$1" != --output ]; do shift; done
 out=$2
 case "$3" in
-  https://huggingface.co/maybepablo/nm9/resolve/*/nm9-v1.safetensors) ;;
+  https://huggingface.co/maybepablo/nm9/resolve/*/nm9-v2.safetensors) ;;
   *) exit 8 ;;
 esac
 case "$TRANSFER" in
   partial) echo incomplete > "$out"; exit 18 ;;
-  corrupt) dd if=/dev/zero of="$out" bs=1 count=1 seek=101392799 2>/dev/null ;;
+  corrupt) dd if=/dev/zero of="$out" bs=1 count=1 seek=119978473 2>/dev/null ;;
   valid) cp "$FIXTURE" "$out" ;;
   *) exit 1 ;;
 esac

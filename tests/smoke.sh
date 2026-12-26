@@ -2,7 +2,7 @@
 # Exercise the installed FFmpeg tools using synthetic audio and artwork.
 set -eu
 bin=${1:-build/nm9}
-export NM9_MODEL=${2:-models/nm9-v1.safetensors}
+export NM9_MODEL=${2:-models/nm9-v2.safetensors}
 dir=$(mktemp -d "${TMPDIR:-/tmp}/nm9.XXXXXXXX")
 trap 'rm -rf "$dir"' EXIT
 src="$dir/input song.flac"

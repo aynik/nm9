@@ -14,7 +14,7 @@ Download NM9 from [Releases](https://github.com/aynik/nm9/releases). Extract the
 | Linux | `linux-x64` or `linux-arm64` | Built on Ubuntu 24.04 with glibc 2.38+, OpenSSL 3 and libgomp. On Ubuntu run `sudo apt install ffmpeg curl libgomp1` |
 | Windows | `windows-x64` or `windows-arm64` | Add FFmpeg's `bin` directory to PATH. Install the Microsoft Visual C++ v14 Redistributable if missing |
 
-The first encode or decode uses `curl` to download 101 MB of codec data from Hugging Face. NM9 verifies the checksum and caches the data for offline use. Your audio stays on your computer.
+The first encode or decode uses `curl` to download 120 MB of codec data from Hugging Face. NM9 verifies the checksum and caches the data for offline use. Your audio stays on your computer.
 
 ## Use
 
@@ -28,7 +28,7 @@ nm9 -d song.mka playback.flac
 
 NM9 reads the first audio stream, converts it to 48 kHz stereo and writes a Matroska audio file. The `A_NM9_1` track needs an NM9 profile 1 decoder. Choose 32-bit float WAV for playback samples or 24-bit FLAC to carry over tags and artwork.
 
-Version 0.1.2 reads and writes `A_NM9_1` only. Use [0.1.1](https://github.com/aynik/nm9/releases/tag/v0.1.1) for files with the original `A_NM9` identifier.
+Versions 0.1.2 and later read and write `A_NM9_1` only. Use [0.1.1](https://github.com/aynik/nm9/releases/tag/v0.1.1) for files with the original `A_NM9` identifier.
 
 | Quality | Combined stereo target |
 | --- | ---: |

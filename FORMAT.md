@@ -33,34 +33,31 @@ The block payload contains these fields in order. Multi-byte fields are little-e
 | mode | One scale index per transform position |
 | remaining | 16-bit rANS renormalization words |
 
-Decode one symbol per latent in frame-major order using a 14-bit CDF with 127 symbols. Subtract 63 and multiply by the quantizer step. Mode 8 applies the inverse DCT independently to each latent channel. [packets.cpp](src/packets.cpp) specifies the scale tables and range coder. The native network processes up to 160 central frames and adds up to nine context frames at either end, discarding context output.
+Decode one symbol per latent in frame-major order using a 14-bit CDF with 127 symbols. Subtract 63 and multiply by the quantizer step. Mode 8 applies the inverse DCT independently to each latent channel. [packets.cpp](src/format/packets.cpp) specifies the scale tables and range coder. The native network processes up to 160 central frames and adds up to nine context frames at either end, discarding context output.
 
 ## Checkpoints
 
-Both [SafeTensors](https://github.com/safetensors/safetensors#format) exports use `E.` and `D.` prefixes for the encoder and decoder. Each file is independently usable. The C++ model graph is in [model.cpp](src/model.cpp).
+The [SafeTensors](https://github.com/safetensors/safetensors#format) checkpoint uses `E.` and `D.` prefixes for the encoder and decoder. The C++ model graph is in [model.cpp](src/model/model.cpp).
 
 | File | SHA-256 |
 | --- | --- |
-| nm9-v1.safetensors | `11fd4712ac2f33e7d46e01ee34de396ecff9882e94cc0f4dfd9864b31341b1d0` |
-| nm9-v1-fp.safetensors | `dbfe833d472e1a45464c3b465fb107781846232373ddee09418c93afe684a1ac` |
+| nm9-v2.safetensors | `0a95972cea54df1b44c191e793d8545de65684b288efe91a18cb9f820676a4ac` |
 
-The smaller file uses the NM9-specific `nm9-rans-1` packing convention. Its SafeTensors metadata includes a JSON string named `layout`. Each packed entry records logical shape, data type and representation. Grouped values use an axis permutation, FP16 scales and signed rANS indices. The normalized representation stores BF16 sign and fraction bits, compressed exponents and row gains. [weights.cpp](src/weights.cpp) implements expansion.
-
-The expanded file contains plain F16 and F32 tensors in logical order. Convolution weights use output, input, tap axes. Transposed convolutions use input, output, tap. Both exports contain the same model and lookup tables. Runtime memory includes expanded float weights for the selected direction and temporary activations.
+The checkpoint uses the NM9-specific `nm9-rans-1` packing convention. Its SafeTensors metadata includes a JSON string named `layout`. Each packed entry records logical shape, data type and representation. Grouped values use an axis permutation, FP16 scales and signed rANS indices. The normalized representation stores BF16 sign and fraction bits, compressed exponents and row gains. [weights.cpp](src/model/weights.cpp) implements expansion. Runtime memory includes expanded float weights for the selected direction and temporary activations.
 
 ## Runtime and checks
 
 The CLI processes PCM in tiles and holds the codes in memory. It accepts nonempty recordings up to 24 hours and NM9 files up to 256 MiB. Files shorter than 320 ms get a 320 ms audio budget. One embedded JPEG, PNG or WebP cover up to 32 MiB can be included. The audio bitrate excludes tags, artwork and Matroska overhead.
 
-The first encode or decode obtains the compact checkpoint over HTTPS using the system `curl`. The CLI verifies the full SHA-256 before interpreting any tensors and atomically installs the verified file. Later runs reuse the cache offline. A failed download leaves the cache unchanged. The `--info` command never loads or downloads weights.
+The first encode or decode obtains the checkpoint over HTTPS using the system `curl`. The CLI verifies the full SHA-256 before interpreting any tensors and atomically installs the verified file. Later runs reuse the cache offline. A failed download leaves the cache unchanged. The `--info` command never loads or downloads weights.
 
-The cache is `~/Library/Caches/nm9/` on macOS, `~/.cache/nm9/` on Linux and `%LOCALAPPDATA%\nm9\Cache` on Windows. On macOS and Linux an absolute `XDG_CACHE_HOME` overrides the parent directory. To use an existing checkpoint offline, pass `--model PATH` or set `NM9_MODEL`. Explicit paths take priority and are never replaced. The CLI also recognizes a bundled `models/nm9-v1.safetensors` before checking the cache.
+The cache is `~/Library/Caches/nm9/` on macOS, `~/.cache/nm9/` on Linux and `%LOCALAPPDATA%\nm9\Cache` on Windows. On macOS and Linux an absolute `XDG_CACHE_HOME` overrides the parent directory. To use an existing checkpoint offline, pass `--model PATH` or set `NM9_MODEL`. Explicit paths take priority and are never replaced. The CLI also recognizes a bundled `models/nm9-v2.safetensors` before checking the cache.
 
 Floating-point rounding can change packet choices across backends.
 
 macOS builds use Accelerate and Metal Performance Shaders. On Linux, CMake enables OpenMP and CUDA when available. Keep `libnm9_cuda.so` beside the executable. To target an RTX 3090, pass `-DCMAKE_CUDA_ARCHITECTURES=86` when configuring. Use `-DNM9_CUDA=OFF` for a CPU-only Linux build.
 
-The default CTest suite checks the format without loading weights. On macOS and Linux, to test model caching, an FFmpeg round trip and repeated GPU inference, set `NM9_MODEL` to the packed checkpoint and run the following from the source directory. Omit `-DNM9_TEST_GPU=ON` on a CPU-only host.
+The default CTest suite checks the format without loading weights. On macOS and Linux, to test model caching, an FFmpeg round trip and repeated GPU inference, set `NM9_MODEL` to the checkpoint and run the following from the source directory. Omit `-DNM9_TEST_GPU=ON` on a CPU-only host.
 
 ```sh
 cmake -S . -B build -DNM9_TEST_MODEL="$NM9_MODEL" -DNM9_TEST_GPU=ON
