@@ -22,7 +22,7 @@ case "$3" in
 esac
 case "$TRANSFER" in
   partial) echo incomplete > "$out"; exit 18 ;;
-  corrupt) dd if=/dev/zero of="$out" bs=1 count=1 seek=119978473 2>/dev/null ;;
+  corrupt) dd if=/dev/zero of="$out" bs=1 count=1 seek=119947021 2>/dev/null ;;
   valid) cp "$FIXTURE" "$out" ;;
   *) exit 1 ;;
 esac

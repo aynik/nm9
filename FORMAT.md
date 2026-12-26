@@ -41,7 +41,7 @@ The [SafeTensors](https://github.com/safetensors/safetensors#format) checkpoint 
 
 | File | SHA-256 |
 | --- | --- |
-| nm9-v2.safetensors | `0a95972cea54df1b44c191e793d8545de65684b288efe91a18cb9f820676a4ac` |
+| nm9-v2.safetensors | `247bdc982c0b14244f0c9268e8f09f89c409c3e360bc8bf7873d45d91d386b32` |
 
 The checkpoint uses the NM9-specific `nm9-rans-1` packing convention. Its SafeTensors metadata includes a JSON string named `layout`. Each packed entry records logical shape, data type and representation. Grouped values use an axis permutation, FP16 scales and signed rANS indices. The normalized representation stores BF16 sign and fraction bits, compressed exponents and row gains. [weights.cpp](src/model/weights.cpp) implements expansion. Runtime memory includes expanded float weights for the selected direction and temporary activations.
 

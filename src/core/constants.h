@@ -75,10 +75,10 @@ constexpr std::array<int, 4> kDecoderConvT1Taps = {20, 12, 8, 8};
 // SafeTensors checkpoint metadata and pinned NM9 v2 identity.
 constexpr char kModelName[] = "nm9-v2.safetensors";
 constexpr char kModelUrl[] = "https://huggingface.co/maybepablo/nm9/resolve/"
-                             "8fd680e34a9faf007daae6af087da12d9507b052/nm9-v2.safetensors";
-constexpr size_t kModelBytes = 119978474;
+                             "3105dc3ab570812689510132bb209b6f7c400381/nm9-v2.safetensors";
+constexpr size_t kModelBytes = 119947022;
 constexpr char kModelSha256[] =
-    "0a95972cea54df1b44c191e793d8545de65684b288efe91a18cb9f820676a4ac";
+    "247bdc982c0b14244f0c9268e8f09f89c409c3e360bc8bf7873d45d91d386b32";
 
 // Legacy public aliases kept for tests and CMake/CLI brevity.
 constexpr int Rate = kSampleRate;

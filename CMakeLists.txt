@@ -123,7 +123,7 @@ if(BUILD_TESTING)
     add_test(NAME roundtrip COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.sh"
         $<TARGET_FILE:nm9> "${NM9_TEST_MODEL}")
     file(SIZE "${NM9_TEST_MODEL}" NM9_TEST_MODEL_SIZE)
-    if(NM9_TEST_MODEL_SIZE EQUAL 119978474)
+    if(NM9_TEST_MODEL_SIZE EQUAL 119947022)
       add_test(NAME model_cache COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/cache.sh"
           $<TARGET_FILE:nm9> "${NM9_TEST_MODEL}")
     endif()
